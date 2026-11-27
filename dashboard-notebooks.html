@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Notebooks — Inventário & Colaboradores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+
+      --dell: #0076ce;
+      --dell-soft: #e0f2fe;
+      --lenovo: #e2231a;
+      --lenovo-soft: #fee2e2;
+      --hp: #0096d6;
+      --hp-soft: #cffafe;
+      --cliente: #d97706;
+      --cliente-soft: #fef3c7;
+      --sem: #64748b;
+      --sem-soft: #f1f5f9;
+
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --shadow-hover: 0 6px 20px rgba(15, 23, 42, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f3460 100%);
+      color: #fff;
+      padding: 24px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .brand-title h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title p {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .btn-glass {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-color: rgba(255,255,255,0.18);
+    }
+    .btn-glass:hover { background: rgba(255,255,255,0.18); }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-2); border-color: #cbd5e1; }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .segmented button {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .segmented button.active {
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px 48px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--accent, var(--primary));
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kpi-card.active-filter {
+      outline: 2px solid var(--accent, var(--primary));
+      background: #fafcff;
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent, var(--primary));
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Alert Banner */
+    .alerts-panel {
+      background: var(--surface);
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .alerts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .alerts-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #92400e;
+    }
+
+    .alerts-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .alert-pill:hover { background: #fef3c7; }
+
+    .alerts-details {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #fde68a;
+      display: none;
+      font-size: 0.84rem;
+      color: #475569;
+    }
+    .alerts-details.open { display: block; }
+    .dup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .dup-item {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .dup-item strong { color: #92400e; font-family: monospace; font-size: 0.88rem; }
+    .dup-item ul { margin-left: 16px; margin-top: 4px; font-size: 0.78rem; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .col-5 { grid-column: span 5; }
+    .col-7 { grid-column: span 7; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    .chart-wrap.tall {
+      height: 330px;
+    }
+
+    /* Filters & Table */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .search-box {
+      flex: 1 1 260px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .filter-select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-select:focus { border-color: var(--primary); }
+
+    .table-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #fff;
+    }
+
+    thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { background: #f1f5f9; color: var(--text); }
+
+    tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.12s;
+      cursor: pointer;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    tbody td {
+      padding: 12px 14px;
+      vertical-align: middle;
+    }
+
+    .collab-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+    .collab-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-dell { background: var(--dell-soft); color: #0369a1; }
+    .badge-lenovo { background: var(--lenovo-soft); color: #b91c1c; }
+    .badge-hp { background: var(--hp-soft); color: #0e7490; }
+    .badge-cliente { background: var(--cliente-soft); color: #b45309; }
+    .badge-sem { background: var(--sem-soft); color: #475569; }
+
+    .badge-ativo { background: var(--success-soft); color: #15803d; }
+    .badge-desligado { background: var(--danger-soft); color: #b91c1c; }
+    .badge-devolvido { background: #e2e8f0; color: #334155; }
+    .badge-warn { background: var(--warning-soft); color: #b45309; }
+
+    .serial-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      background: #f1f5f9;
+      padding: 3px 7px;
+      border-radius: 6px;
+      color: #334155;
+      display: inline-block;
+    }
+    .serial-dup {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      animation: modalIn 0.16s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .modal-close:hover { background: #e2e8f0; color: var(--text); }
+
+    .modal-body {
+      padding: 20px 22px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .detail-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .detail-item.full { grid-column: span 2; }
+    .detail-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .detail-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 28px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .col-5, .col-7, .col-6 { grid-column: span 12; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar, .container { padding-left: 16px; padding-right: 16px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+      .detail-item.full { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">
+        <div class="brand-icon">💻</div>
+        <div>
+          <h1>Dashboard de Notebooks</h1>
+          <p>Inventário de equipamentos por marca, modelo, colaborador, cargo e área</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="Escopo de colaboradores">
+          <button id="scopeAll" class="active" onclick="setScope('all')">Todos</button>
+          <button id="scopeActive" onclick="setScope('active')">Somente Ativos</button>
+          <button id="scopeInUse" onclick="setScope('in_use')">Em Posse (Sem Devolução)</button>
+        </div>
+
+        <label class="btn btn-glass" for="csvUpload" title="Carregar uma nova planilha CSV com o mesmo formato">
+          📂 Importar CSV
+        </label>
+        <input type="file" id="csvUpload" accept=".csv,text/csv" style="display:none" />
+
+        <button class="btn btn-primary" onclick="exportFilteredCSV()">
+          ⬇️ Exportar CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Cards -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Alerts Panel -->
+    <section class="alerts-panel" id="alertsPanel" style="display:none;">
+      <div class="alerts-header" onclick="toggleAlertsDetails()">
+        <div class="alerts-title">
+          <span>⚠️</span>
+          <span id="alertsSummaryText">Pendências identificadas na planilha</span>
+        </div>
+        <span id="alertsToggleLabel" style="font-size:0.8rem;font-weight:600;color:#92400e;">Ver detalhes ▾</span>
+      </div>
+      <div class="alerts-pills" id="alertsPills"></div>
+      <div class="alerts-details" id="alertsDetails"></div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid">
+      <div class="card col-5">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Notebooks por Marca</h2>
+            <p class="card-subtitle">Clique em uma marca para filtrar o dashboard</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="brandChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-7">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Quantidade por Modelo de Notebook</h2>
+            <p class="card-subtitle">Modelos padronizados agrupados por fabricante</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="modelChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Notebooks por Área / Departamento</h2>
+            <p class="card-subtitle">Distribuição das marcas em cada setor</p>
+          </div>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="areaChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Notebooks por Categoria de Cargo</h2>
+            <p class="card-subtitle">Equipamentos alocados por senioridade / função</p>
+          </div>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="roleChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table Section -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Colaboradores, Cargos e Notebooks</h2>
+          <p class="card-subtitle">Clique em qualquer linha para visualizar a ficha completa do colaborador e equipamento</p>
+        </div>
+        <button class="btn btn-outline" onclick="resetFilters()">Limpar Filtros</button>
+      </div>
+
+      <div class="filters-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Buscar por colaborador, cargo, modelo ou nº de série..." />
+        </div>
+
+        <select class="filter-select" id="brandFilter">
+          <option value="">Todas as Marcas</option>
+          <option value="Dell">Dell</option>
+          <option value="Lenovo">Lenovo</option>
+          <option value="HP">HP</option>
+          <option value="Note do Cliente">Note do Cliente</option>
+          <option value="Sem Notebook">Sem Notebook</option>
+        </select>
+
+        <select class="filter-select" id="areaFilter">
+          <option value="">Todas as Áreas</option>
+        </select>
+
+        <select class="filter-select" id="companyFilter">
+          <option value="">Todas as Contratantes</option>
+        </select>
+
+        <select class="filter-select" id="statusFilter">
+          <option value="">Todos os Status</option>
+          <option value="ativo">Colaborador Ativo</option>
+          <option value="desligado">Colaborador Desligado</option>
+          <option value="devolvido">Notebook Devolvido</option>
+          <option value="pendencia_serie">Sem Nº de Série</option>
+          <option value="serie_duplicada">Nº de Série Repetido</option>
+          <option value="desligado_sem_dev">Desligado sem Devolução</option>
+        </select>
+      </div>
+
+      <div class="table-meta">
+        <span id="tableCountText">Exibindo 0 registros</span>
+        <span>Dica: clique nos cabeçalhos das colunas para ordenar</span>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('nome')">Colaborador ⇅</th>
+              <th onclick="sortBy('cargo')">Cargo ⇅</th>
+              <th onclick="sortBy('area')">Área / Empresa ⇅</th>
+              <th onclick="sortBy('marca')">Marca ⇅</th>
+              <th onclick="sortBy('modelo')">Modelo ⇅</th>
+              <th onclick="sortBy('serie')">Nº de Série ⇅</th>
+              <th onclick="sortBy('entrega')">Entrega / Devolução ⇅</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Dashboard gerado automaticamente a partir da planilha de controle de notebooks &bull; Suporta importação de novos arquivos CSV
+    </footer>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="detailModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Detalhes do Colaborador</h3>
+        <button class="modal-close" onclick="closeModal()" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DADOS DA PLANILHA ENVIADA
+    // =========================================================================
+    const RAW_CSV = `NOME,CARGO,ADMISSAO,DESLIGAMENTO,CONTRATANTE,ESC,AREA,UN,MODELO,Nº SERIE,DATA DA ENTREGA,DATA DA DEVOLUCAO
+ALESSANDRA MATSUYOSHI DA SILVA,AUXILIAR CONTÁBIL I,2026-11-09,,E&C ,,CONTABIL,CONT,NOTEBOOK LENOVO X1 I7,PF316X0T,2026-11-09,
+ALICE NOGUEIRA COSTA,AUXILIAR ADMINISTRATIVO II,2026-05-11,,ECOVIS CONTABILIDADE,SPO,BACKOFFICE,BCKO,NOTEBOOK - HP - 480,BRJ213WRWY,2026-05-05,
+ANA BEATRIZ DE ARAÚJO VIEIRA,AUXILIAR FISCAL,2024-09-30,2026-07-14,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK LENOVO T480 I5,PE07RX66,2026-03-24,2026-07-14
+ANA CAROLINE DE SOUSA PEREIRA,ASSISTENTE FINANCEIRO IV,2025-10-16,,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,NOTEBOOK LENOVO T480 I5,PF32FDCM,2026-03-27,
+ANA LUIZA CARDOSO VALENTIM,AUXILIAR TRABALHISTA I,2026-07-01,,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK - HP - 480,BRJ213WS7Q,2026-07-01,
+ANDREIA NASCIMENTO DOS SANTOS,ASSISTENTE CONTABIL III,2025-01-13,2025-09-03,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,,,,
+ANDRESON SOUZA SANTOS DE MELO,GERENTE CONTABIL I,2025-02-24,,ECOVIS ASSESSORIA,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5480 I5,QCLS2S6,2026-03-24,
+ANDRESSA GOMES LUCAS,ANALISTA TRABALHISTA II,2026-07-01,,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK - HP - 480,BRJ213WSN7,2026-07-01,
+ANSELMO RICARDO DA SILVA / EX COLABORADOR,EX COLABORADOR,2025-03-10,,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,,,,
+ARIELA FELIPE,ASSISTENTE CONTABIL II,2025-06-02,,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK LENOVO T480 I5,PE07RTFZ,2026-03-27,
+AURIANE DA SILVA GOMES,AUXILIAR FISCAL I,2026-03-11,2026-04-02,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,OHLADT1,2026-03-24,2026-04-07
+BEATRIZ DO NASCIMENTO MANOEL,ASSISTENTE CONTABIL III,2024-12-16,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL INSPIRON I5 3530 ,P112F010,,
+BEATRIZ INÁCIO BORGES,ASSISTENTE FISCAL IV,2026-07-13,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - HP - 480,BRJ213WRZB,2026-07-13,
+BIANCA RIBEIRO DE FREITAS GOMES,ASSISTENTE FISCAL,2024-09-18,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+BRUNA LETICIA PEREIRA RODRIGUES,AUXILIAR FISCAL I,2026-07-23,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - LENOVO THINKPAD T14,PE07RX66,,
+BRUNA NUNES DA SILVA,ASSISTENTE FINANCEIRO IV,2025-07-23,2026-02-02,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,,,,
+CAIO GARCIA FRAGA,AUXILIAR CONTABIL IV,2025-01-13,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO T480 I5,PE04KY82,2026-03-24,
+CAMILA PATRICIA DA SILVA,AUXILIAR ADMINISTRATIVO I,2025-10-01,,ECOVIS CONTABILIDADE,SPO,BACKOFFICE,BCKO,DELL INSPIRON I5 3530,,,
+CAMILLE ROSA DOS SANTOS,AUXILIAR CONTABIL I,2026-02-09,2026-03-11,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,,,,
+CAROLINA DA SILVA HERCULANO,ANALISTA FISCAL V,2026-01-21,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,6THI508,2026-03-24,
+CATHARINA DE CARVALHO MONTES,ANALISTA CONTABIL I,2025-10-20,2026-06-05,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5480 I5,P98G007,2026-04-17,2026-06-05
+CAYNAN VANNUCCI,ASSISTENTE FISCAL I,2026-03-04,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,TIKLNQ7,2026-03-27,
+CLAINIA MACEDO SILVA,AUXILIAR FISCAL I,2026-04-13,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,P98G007,2026-04-17,
+CRISTIANO DIAS PEREIRA,ANALISTA FISCAL V,2025-02-05,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+DAIANE COSTA SÁ DE VASCONCELOS,AUXILIAR FISCAL I,2026-08-06,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK LENOVO X1 I7,205153B00H,2026-08-06,
+DALILA ARAUJO FERREIRA DA SILVA,ASSISTENTE FISCAL III,2026-06-22,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - HP - 480,BRJ138PROP,2026-06-22,
+Daniel Philipe Figueiredo,ASSISTENTE FISCAL II,2025-11-06,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+DANIEL SOUZA TEIXEIRA,ASSISTENTE TI III,2026-11-12,,,,,,,,,
+DANIELA BATISTA DO NASCIMENTO,ASSISTENTE FINANCEIRO II,2025-09-18,,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,,,,
+DANIELE BINI,SÓCIA,2025-08-04,,CAPITALY,SPO,CONTABIL,CONT,,,,
+DEISE NASCIMENTO DOS SANTOS,AUXILIAR CONTABIL I,2026-06-15,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - HP - 480,BRJ213WR6R,2026-06-15,
+DIANE MARIA ERICA OZÓRIO,ANALISTA FISCAL II,2026-09-14,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5470 I5,P98G007,,
+ELLEN GOIANO VALENTE,ANALISTA CONTABIL III,2026-07-06,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - HP - 480,BRJ213WS8D,2026-07-06,
+FABRÍCIO FERREIRA PORTUGAL,TRAINEE,2026-04-06,,ECOVIS CONTABILIDADE,SPO,SOCIETARIO,SOC,NOTEBOOK - DELL - E5480 I5,CDJ702N,2026-04-06,
+FELIPE GOMES DOS SANTOS,SOCIO,2024-12-17,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,,,,
+FELIPE LEE DA SILVA GONÇALVES,AUXILIAR FISCAL I,2026-01-07,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK LENOVO T480 I5,PF2QC4LG,2026-03-27,
+FELIPE MANIÇOBA MENEZES,ANALISTA CONTABIL IV,2026-02-18,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - HP - 480,PE06YPY6,2026-07-07,
+FILIPE DE LIMA FERNANDES,ESPECIALISTA CONTÁBIL,2026-03-16,2026-08-17,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5480 I5,153530,2026-03-17,
+FRANCIELE JACINTO,ASSISTENTE CONTABIL IV,2026-01-12,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO THINKPAD,,,
+FRANCIELE MARQUES ALVES,ASSISTENTE CONTABIL III,2026-04-22,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5480 I5,BRJ143QTX9,2026-05-05,
+GABRIEL DE OLIVEIRA DOMINGOS,TRAINEE,2025-10-20,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL LATITUDE 3410,P129G002,,
+GABRIELA DA SILVA GALESSO,ANALISTA CONTABIL II,2026-06-22,2026-10-22,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO T480 I5,PE04ZGM,2026-06-22,
+GABRIELA OLIVEIRA ROSA,ANALISTA CONTABIL I,2026-07-20,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5470 I5,P137G001,2026-07-20,
+GABRIELLA HUAPAYA DOS SANTOS,AUXILIAR CONTABIL II,2026-05-04,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5470 I5,PF316X0T,2026-05-04,
+GEISA GONÇALVES DE SANTANA TELES,AUXILIAR CONTABIL I,2025-01-13,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO T480 I5,P112F010,2026-03-24,
+GERIEL DE JESUS LEAL,ANALISTA CONTABIL I,2025-11-03,2026-03-02,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,,,,
+GIOVANA PACHECO TORRES,ANALISTA CONTABIL IV,2026-08-03,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO X1 I7,PF97HC8F,2026-08-03,
+GIOVANNA ELLEN BARROSO DE CARVALHO,,2025-03-01,2026-01-30,,,,,,,,
+GIOVANNA SILVA BOULLOSA,AUXILIAR CONTABIL IV,2026-02-02,2026-03-06,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,,,,
+GIULLIO APARECIDO DA SILVA,ESPECIALISTA FISCAL V,2025-07-07,2025-07-30,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+GLAUCIENE CAETANO RODRIGUES,ASSISTENTE TRABALHISTA III,2026-04-13,,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK - DELL - E5480 I5,BRJ213WSKD,2026-05-13,
+GLAUCUS DOMINGUES COSTA,ASSISTENTE CONTABIL I,2024-10-01,2025-09-03,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,,,,
+GUILHERME FELICIANO ALVES,ESPECIALISTA CONTÁBIL,2026-09-16,,ECOVIS ASSESSORIA,SPO,FINANCEIRO,FIN,NOTEBOOK - DELL - E5480 I5,N-90NLOVH,,
+GUILHERME MARTINS DA SILVA,AUXILIAR CONTABIL I,2025-01-13,2026-05-29,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO T480 I5,PE04ZMGM,2026-03-31,2026-05-22
+GUSTAVO DOS REIS ARAÚJO,ASSISTENTE CONTÁBIL II,2026-11-03,,E&C ,,CONTABIL,CONT,NOTEBOOK - HP - 480,BRJ213WSFF,2026-11-03,
+INGRID MORAES ARAUJO,AUXILIAR FISCAL II,2025-09-24,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,7DQ05F3,2026-03-24,
+ISABELA BARBOSA DE SOUZA,AUXILIAR FISCAL I,2026-04-22,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,BRJ137PKH7,2026-04-22,
+JADSON CLARINTINO ROLDÃO,ASSISTENTE CONTABIL V,2025-10-20,2026-06-26,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO T480 I5,G453Z64,2026-03-25,2026-06-26
+JAYANE SIQUEIRA RUFINO,ASSISTENTE FISCAL III,2026-07-22,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - HP - 480,,,
+JENNIFER CARVALHO GONÇALVES DE ALCANTRA,AUXILIAR FISCAL III,2026-11-09,,E&C ,,FISCAL,FISC,NOTE DO CLIENTE,,,
+JESSICA DE SOUZA MORAES,ASSISTENTE FISCAL I,2026-01-07,2026-01-12,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+JESSICA TORRES BROSSI,ANALISTA CONTABIL,2025-08-13,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5480 I5,EBRKHK3,2025-08-13,2026-05-05
+JOYCE PINA LIMA,ESPECIALISTA FISCAL II,2025-08-28,,ECOVIS ASSESSORIA,SPO,FISCAL,FISC,NOTEBOOK LENOVO T480 I5,PF32WG5P,2026-03-27,
+KARINA FABIANE DE OLIVEIRA BREGALDA,funcionária da Auditoria,2025-03-25,,,,,,,,,
+KARINA OLIVIA DOS SANTOS TEIXEIRA,AUXILIAR FISCAL I,2026-10-26,,E&C ,,FISCAL,FISC,NOTE DO CLIENTE,,,
+KAUANE SENA REIS BATISTA QUEIROZ,ANALISTA FISCAL V,2025-09-01,2026-04-01,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,OHLADT1,2026-03-27,2026-03-30
+KEIZE KAMILLY DE SOUSA PONTES,ASSISTENTE FISCAL III,2025-09-01,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,OBCNC6L,2026-03-24,
+KEVIN OLIVEIRA ROSA,ASSISTENTE CONTÁBIL III,2026-11-09,,E&C ,,CONTABIL,CONT,NOTEBOOK LENOVO X1 I7,0HLADT1,2026-11-09,
+LEILA CRISTINA SILVA,ANALISTA FISCAL I,2024-09-09,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK DELL 5410 ,P98G007,,
+LEONARDO DE AGUIAR LEITÃO DE OLIVEIRA,ASSISTENTE SOCIETÁRIO V,2026-04-01,2026-05-07,ECOVIS CONTABILIDADE,SPO,SOCIETARIO,SOC,NOTEBOOK - DELL - E5480 I5,6THI508,2026-04-01,
+LETÍCIA DA SILVA PEREIRA AIRES PEDROSA,AUXILIAR CONTABIL III,2026-02-09,2026-08-10,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - HP - 480,BRJ143QVZT,2026-06-19,
+LETICIA FERREIRA GODOY,ASSISTENTE FISCAL II,2025-10-20,,ECOVIS CONTABILIDADE,,FISCAL,FISC,,,,
+LETICIA MICOSSI GOMES,ANALISTA ADMINISTRATIVO,2024-09-01,,ECOVIS CONTABILIDADE,SPO,BACKOFFICE,BCKO,DELL INSPIRON I5 3520,3P57V04,,
+LINDA INÊS NASCIMENTO DA SILVA,ANALISTA FISCAL III,2026-03-16,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,6THI508,2026-03-27,
+LORANA DOS SANTOS SILCA ZANATTA,ESPECIALISTA FINANCEIRO 1,2025-08-01,,ECOVIS ASSESSORIA,SPO,FINANCEIRO,FIN,,,,
+LUANA DA SILVA OLIVEIRA,ASSISTENTE TRABALHISTA V,2026-11-09,,E&C ,,TRABALHISTA,TRAB,NOTEBOOK LENOVO X1 I7,PE04ZGM,2026-11-09,
+LUCAS DE OLIVEIRA PUPO,ANALISTA FISCAL III,2026-06-15,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5470 I5,CDJ702N,2026-06-15,
+LUCAS MARTINO BARBI,ASSISTENTE TRABALHISTA II,2026-03-04,2026-06-01,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK LENOVO T480 I5,BRJ138PR0P,2026-04-28,2026-06-01
+LUCIANA FARIA SANTOS,ANALISTA TRABALHISTA I,2026-03-16,2026-04-13,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,,,,2026-04-13
+LUCILENE ANDRADE DOS SANTOS,ANALISTA FISCAL I,2026-02-02,2026-02-24,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+MÁRCIO DA SILVA XAVIER,ASSISTENTE CONTABIL IV,2026-05-11,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - HP - 480,BRJ213WSFV,2026-05-05,
+MARIA CLARA DE OLIVEIRA GONÇALVES,ASSISTENTE TRABALHISTA II,2025-12-15,,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK - DELL - E5480 I5,9ONLOVH,2026-03-27,
+MARIA EDUARDA BRASILIO,ESPECIALISTA FISCAL II,2025-11-03,,ECOVIS ASSESSORIA,SPO,FISCAL,FISC,NOTEBOOK LENOVO X1 I7,BRJ138PS76,2026-06-09,
+MARIA REGILÂNIA DOS SANTOS OLIVEIRA,AUXILIAR SERVIÇOS GERAIS,2026-08-05,,ECOVIS CONTABILIDADE,,BACKOFFICE,BCKO,,,,
+MARÍLIA QUEIROZ DE OLIVEIRA,SOCIO,2025-04-01,,ECOVIS ASSESSORIA,SPO,TRABALHISTA,TRAB,,,,
+MATHEUS DO NASCIMENTO RODRIGUES,ESPECIALISTA TI,2026-08-03,,ECOVIS CONTABILIDADE,SPO,BACKOFFICE,BCKO,,,,
+MATHEUS KLEIN SEABRA MOREIRA,ASSISTENTE FISCAL IV,2026-01-05,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,HGKT6QE,2026-05-19,
+MAURO BAZZAN JUNIOR,SOCIO,2024-10-01,,ECOVIS ASSESSORIA,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,72E87M5,2026-03-24,
+MIRIÃ SILVA RODRIGUES PEREIRA,ANALISTA FISCAL III,2025-12-11,2026-09-01,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK LENOVO T480 I5,90NL0VH,2026-03-25,
+NAIARA BONFIM DA SILVA,ASSISTENTE FISCAL,2024-09-25,2026-06-26,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - HP - 480,BRJ138PS31,2026-05-19,2026-06-26
+NATALIA PEDRO FELIX,ASSISTENTE COMERCIAL III,2026-09-01,,ECOVIS CONTABILIDADE,SPO,BACKOFFICE,BCKO,NOTEBOOK LENOVO X1 I7,PE06TLBT,2026-09-01,
+NATAN ALVES MOREIRA,AUXILIAR CONTABIL IV,2026-02-09,2026-04-01,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,,,,2026-04-07
+NATHÁLIA DOS SANTOS PEREIRA,AUXILIAR TRABALHISTA I,2026-05-13,,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK - DELL - E5480 I5,EBRKHK3,2026-05-13,
+NICOLE SANTOS LEAL,ASSISTENTE CONTABIL V,2026-01-12,2026-08-07,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO T480 I5,PE06TLBT,2026-03-31,
+PATRICIA PERES CARNEIRO,ASSISTENTE FISCAL II,2026-10-26,,E&C ,SPO,FISCAL,FISC,NOTE DO CLIENTE,,,
+PEDRO HENRIQUE DE SOUZA PASCHOALI,AUXILIAR FISCAL III,2026-02-23,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK LENOVO T480 I5,P137GD001,2026-03-27,
+PEDRO NASCIMENTO,AUXILIAR FISCAL I,2025-07-01,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK LENOVO T480 I5,PE07RTHV,2026-03-24,
+PRISCILA DA SILVA CASSIANO,ASSISTENTE FINANCEIRO II,2026-01-21,,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,NOTEBOOK - DELL - E5480 I5,9ACHD5N,2026-03-18,
+PRISCILA LINO LUIZ REIS,ANALISTA FINANCEIRO,2025-04-28,,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,NOTEBOOK LENOVO T480 I5,PF316W58,2026-03-27,
+PRISCILA RODRIGUES DE FREITAS,AUXILIAR TRABALHISTA I,2025-09-15,,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK - DELL - E5480 I5,2HMFK16,2026-03-27,
+RAISSA HENRIQUE TAVARES MOREIRA,AUXILIAR FISCAL II,2025-07-21,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,OHLADT1 H,2026-03-24,
+RAPHAELA ESCOBAR ROCHA,ASSISTENTE CONTABIL III,2026-04-13,2026-10-23,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5480 I5,OHLADT1,2026-04-13,2026-10-26
+RAYANE CYNTIA RAMALHO DANTAS MARINS,AUXILIAR FISCAL II,2026-01-20,2026-03-05,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+REBECCA TEIXEIRA BUNES,AUXILIAR CONTABIL III,2026-04-06,2026-10-02,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK LENOVO T480 I5,PF316X0T,2026-04-06,
+REGIANE SILVA DE SOUSA,ASSISTENTE FINANCEIRO II,2025-09-25,,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,,,,
+RENAN DE OLIVEIRA SILVA,ESPECIALISTA CONTÁBIL,2026-06-10,,ECOVIS ASSESSORIA,SPO,CONTABIL,CONT,NOTEBOOK - HP - 480,BRJ213WS15,2026-06-10,
+RENAN QUITERIA GUEDES,ASSISTENTE CONTÁBIL II,2025-12-15,,ECOVIS CONTABILIDADE,,CONTABIL,CONT,,,,
+RENATA APARECIDA DA SILVA,AUXILIAR CONTABIL II,2026-01-12,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5480 I5,P98G007,2026-06-05,
+RONISE MUNIZ MARIANO,ANALISTA FISCAL IV,2025-01-15,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+ROSANA NUNES,ASSISTENTE FISCAL V,2025-09-29,2025-12-19,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,
+SAMUEL LUIS DA SILVA,AUXILIAR FINANCEIRO I,2025-07-28,2026-01-06,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,,,,
+SERGIO LUIS DOS SANTOS,ANALISTA CONTABIL I,2024-10-01,2025-07-07,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,,,,
+TABATA LUANA ANTONIASSI DA SILVA,ANALISTA FISCAL V,2025-02-03,,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL -I5 3530,,,
+TALITA ANGÉLICA SANTANA PEREIRA CASSIMIRO,ASSISTENTE TRABALHISTA IV,2026-05-19,,ECOVIS CONTABILIDADE,SPO,TRABALHISTA,TRAB,NOTEBOOK - DELL - E5480 I5,6THI508,2026-06-12,
+TAUANE RIBEIRO DANTAS,AUXILIAR CONTÁBIL I,2026-11-09,,E&C ,,CONTABIL,CONT,NOTEBOOK LENOVO T480 I5,153530,2026-11-09,
+THAYNÁ REZENDE ESPINDOLA,ESPECIALISTA FISCAL,2025-10-15,,ECOVIS ASSESSORIA,,FISCAL,FISC,NOTEBOOK LENOVO T480 I5,90NL0VH,2026-03-24,
+THIAGO AUGUSTO FERREIRA DOS SANTOS,ESPECIALISTA CONTÁBIL,2025-11-03,,CAPITALY,SPO,SOCIETARIO,SOC,NOTEBOOK - DELL - E5480 I5,TIKLNQ7,2026-03-27,
+VERONICA ALVES DOS SANTOS AUGUSTO,ASSISTENTE CONTABIL IV,2026-05-06,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - HP - 480,BRJ213WSKS,2026-05-06,
+VICTOR RODRIGO CORREIA DOS SANTOS CRISPIM,ASSISTENTE CONTABIL II,2025-02-11,,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - THINKPAD T14 20S1,,,
+VINICIUS OTAVIO SOUZA DE SANTANA,AUXILIAR FISCAL I,2026-04-16,2026-07-01,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,NOTEBOOK - DELL - E5480 I5,750XGK,2026-04-14,2026-07-01
+VITOR DA SILVA GONSALVES,ASSISTENTE FINANCEIRO III,2026-01-07,,ECOVIS CONTABILIDADE,SPO,FINANCEIRO,FIN,NOTEBOOK - DELL  ,G453264,2026-01-07,
+YASMIN POZZANI TENORIO,ANALISTA CONTABIL IV,2026-04-16,2026-07-13,ECOVIS CONTABILIDADE,SPO,CONTABIL,CONT,NOTEBOOK - DELL - E5480 I5,P137G001,2026-04-16,
+YNGRID ALMEIDA SILVA,ASSISTENTE FISCAL IV,2026-01-07,2026-01-12,ECOVIS CONTABILIDADE,SPO,FISCAL,FISC,,,,`;
+
+    // =========================================================================
+    // ESTADO & CORES
+    // =========================================================================
+    const BRAND_COLORS = {
+      'Dell': '#0076ce',
+      'Lenovo': '#e2231a',
+      'HP': '#0096d6',
+      'Note do Cliente': '#d97706',
+      'Sem Notebook': '#94a3b8'
+    };
+
+    let allRecords = [];
+    let duplicateSerialsMap = new Map();
+    let currentScope = 'all'; // 'all' | 'active' | 'in_use'
+    let sortState = { key: 'nome', dir: 1 };
+    let charts = {};
+
+    // =========================================================================
+    // PARSE E NORMALIZAÇÃO
+    // =========================================================================
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function detectBrand(modelo) {
+      const m = (modelo || '').toUpperCase().trim();
+      if (!m) return 'Sem Notebook';
+      if (m.includes('DELL')) return 'Dell';
+      if (m.includes('LENOVO') || m.includes('THINKPAD')) return 'Lenovo';
+      if (m.includes('HP')) return 'HP';
+      if (m.includes('CLIENTE')) return 'Note do Cliente';
+      return 'Outros';
+    }
+
+    function normalizeModel(modelo) {
+      const m = (modelo || '').toUpperCase().replace(/\s+/g, ' ').trim();
+      if (!m) return 'Sem Notebook';
+      if (m.includes('E5480')) return 'Dell Latitude E5480 i5';
+      if (m.includes('E5470')) return 'Dell Latitude E5470 i5';
+      if (m.includes('5410')) return 'Dell Latitude 5410';
+      if (m.includes('3410')) return 'Dell Latitude 3410';
+      if (m.includes('3530')) return 'Dell Inspiron i5 3530';
+      if (m.includes('3520')) return 'Dell Inspiron i5 3520';
+      if (m === 'NOTEBOOK - DELL' || m === 'NOTEBOOK - DELL -' || m === 'DELL') return 'Dell (Modelo não especificado)';
+      if (m.includes('T480')) return 'Lenovo ThinkPad T480 i5';
+      if (m.includes('X1')) return 'Lenovo ThinkPad X1 i7';
+      if (m.includes('T14')) return 'Lenovo ThinkPad T14';
+      if (m.includes('THINKPAD')) return 'Lenovo ThinkPad (Outro)';
+      if (m.includes('HP') && m.includes('480')) return 'HP 480';
+      if (m.includes('CLIENTE')) return 'Notebook do Cliente';
+      return m;
+    }
+
+    function classifyRole(cargo) {
+      const c = (cargo || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      if (!c) return 'Não Informado';
+      if (c.includes('SOCIO') || c.includes('SOCIA')) return 'Sócio(a)';
+      if (c.includes('GERENTE')) return 'Gerente';
+      if (c.includes('ESPECIALISTA')) return 'Especialista';
+      if (c.includes('ANALISTA')) return 'Analista';
+      if (c.includes('ASSISTENTE')) return 'Assistente';
+      if (c.includes('AUXILIAR')) return 'Auxiliar';
+      if (c.includes('TRAINEE')) return 'Trainee';
+      if (c.includes('EX COLABORADOR')) return 'Ex-Colaborador';
+      return 'Outros';
+    }
+
+    function normalizeArea(area) {
+      const a = (area || '').toUpperCase().trim();
+      if (!a) return 'Não Informada';
+      const map = {
+        'CONTABIL': 'Contábil',
+        'FISCAL': 'Fiscal',
+        'TRABALHISTA': 'Trabalhista',
+        'FINANCEIRO': 'Financeiro',
+        'BACKOFFICE': 'Backoffice',
+        'SOCIETARIO': 'Societário'
+      };
+      return map[a] || a;
+    }
+
+    function formatDate(d) {
+      if (!d) return '—';
+      const parts = d.split('-');
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return d;
+    }
+
+    function loadCSVText(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+      const records = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i]);
+        const nome = (cols[0] || '').trim();
+        // Ignorar linhas vazias ou legendas do rodapé
+        if (!nome || nome.toUpperCase().startsWith('LEGENDA')) continue;
+
+        const cargo = (cols[1] || '').trim();
+        const admissao = (cols[2] || '').trim();
+        const desligamento = (cols[3] || '').trim();
+        const contratante = (cols[4] || '').trim() || 'Não Informada';
+        const esc = (cols[5] || '').trim();
+        const areaRaw = (cols[6] || '').trim();
+        const un = (cols[7] || '').trim();
+        const modeloRaw = (cols[8] || '').trim();
+        const serie = (cols[9] || '').trim();
+        const entrega = (cols[10] || '').trim();
+        const devolucao = (cols[11] || '').trim();
+
+        const marca = detectBrand(modeloRaw);
+        const modeloNorm = normalizeModel(modeloRaw);
+        const area = normalizeArea(areaRaw);
+        const roleGroup = classifyRole(cargo);
+        const isExCollab = Boolean(desligamento) || cargo.toUpperCase().includes('EX COLABORADOR') || nome.toUpperCase().includes('EX COLABORADOR');
+        const hasNotebook = marca !== 'Sem Notebook';
+
+        records.push({
+          id: i,
+          nome,
+          cargo: cargo || 'Não Informado',
+          roleGroup,
+          admissao,
+          desligamento,
+          contratante,
+          esc,
+          area,
+          un,
+          modeloRaw,
+          modelo: modeloNorm,
+          marca,
+          serie,
+          entrega,
+          devolucao,
+          isExCollab,
+          hasNotebook,
+          isDevolvido: Boolean(devolucao)
+        });
+      }
+
+      allRecords = records;
+
+      // Detectar números de série repetidos
+      duplicateSerialsMap = new Map();
+      const serialCounter = new Map();
+      for (const r of allRecords) {
+        if (!r.serie) continue;
+        const key = r.serie.toUpperCase().trim();
+        if (!serialCounter.has(key)) serialCounter.set(key, []);
+        serialCounter.get(key).push(r);
+      }
+      for (const [k, list] of serialCounter.entries()) {
+        if (list.length > 1) duplicateSerialsMap.set(k, list);
+      }
+
+      populateSelectOptions();
+      renderAll();
+    }
+
+    function populateSelectOptions() {
+      const areaSel = document.getElementById('areaFilter');
+      const compSel = document.getElementById('companyFilter');
+
+      const areas = [...new Set(allRecords.map(r => r.area))].sort();
+      const companies = [...new Set(allRecords.map(r => r.contratante))].sort();
+
+      areaSel.innerHTML = '<option value="">Todas as Áreas</option>' +
+        areas.map(a => `<option value="${a}">${a}</option>`).join('');
+
+      compSel.innerHTML = '<option value="">Todas as Contratantes</option>' +
+        companies.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    // =========================================================================
+    // FILTRAGEM
+    // =========================================================================
+    function getScopedRecords() {
+      if (currentScope === 'active') {
+        return allRecords.filter(r => !r.isExCollab);
+      }
+      if (currentScope === 'in_use') {
+        return allRecords.filter(r => r.hasNotebook && !r.isDevolvido);
+      }
+      return allRecords;
+    }
+
+    function getFilteredRecords() {
+      const base = getScopedRecords();
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const brand = document.getElementById('brandFilter').value;
+      const area = document.getElementById('areaFilter').value;
+      const company = document.getElementById('companyFilter').value;
+      const status = document.getElementById('statusFilter').value;
+
+      return base.filter(r => {
+        if (brand && r.marca !== brand) return false;
+        if (area && r.area !== area) return false;
+        if (company && r.contratante !== company) return false;
+
+        if (status === 'ativo' && r.isExCollab) return false;
+        if (status === 'desligado' && !r.isExCollab) return false;
+        if (status === 'devolvido' && !r.isDevolvido) return false;
+        if (status === 'pendencia_serie' && !(r.hasNotebook && r.marca !== 'Note do Cliente' && !r.serie)) return false;
+        if (status === 'serie_duplicada' && !(r.serie && duplicateSerialsMap.has(r.serie.toUpperCase()))) return false;
+        if (status === 'desligado_sem_dev' && !(r.isExCollab && r.hasNotebook && !r.isDevolvido)) return false;
+
+        if (q) {
+          const hay = `${r.nome} ${r.cargo} ${r.modelo} ${r.modeloRaw} ${r.marca} ${r.serie} ${r.area} ${r.contratante}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO PRINCIPAL
+    // =========================================================================
+    function renderAll() {
+      const scoped = getScopedRecords();
+      const filtered = getFilteredRecords();
+
+      renderKPIs(scoped);
+      renderAlerts(scoped);
+      renderCharts(filtered);
+      renderTable(filtered);
+    }
+
+    function renderKPIs(records) {
+      const withNotebook = records.filter(r => r.hasNotebook);
+      const totalNotebooks = withNotebook.length;
+      const dell = records.filter(r => r.marca === 'Dell').length;
+      const lenovo = records.filter(r => r.marca === 'Lenovo').length;
+      const hp = records.filter(r => r.marca === 'HP').length;
+      const cliente = records.filter(r => r.marca === 'Note do Cliente').length;
+      const sem = records.filter(r => r.marca === 'Sem Notebook').length;
+
+      const pct = (n) => totalNotebooks > 0 ? `${((n / totalNotebooks) * 100).toFixed(1)}% dos notes` : '0%';
+      const activeBrand = document.getElementById('brandFilter').value;
+
+      const cards = [
+        { label: 'Total Notebooks', value: totalNotebooks, sub: `de ${records.length} colaboradores`, accent: '#1d4ed8', filter: '' },
+        { label: 'Dell', value: dell, sub: pct(dell), accent: '#0076ce', filter: 'Dell' },
+        { label: 'Lenovo', value: lenovo, sub: pct(lenovo), accent: '#e2231a', filter: 'Lenovo' },
+        { label: 'HP', value: hp, sub: pct(hp), accent: '#0096d6', filter: 'HP' },
+        { label: 'Note do Cliente', value: cliente, sub: pct(cliente), accent: '#d97706', filter: 'Note do Cliente' },
+        { label: 'Sem Notebook', value: sem, sub: `${records.length ? ((sem / records.length) * 100).toFixed(1) : 0}% da equipe`, accent: '#64748b', filter: 'Sem Notebook' },
+      ];
+
+      const grid = document.getElementById('kpiGrid');
+      grid.innerHTML = cards.map(c => `
+        <div class="kpi-card ${activeBrand === c.filter && c.filter !== '' ? 'active-filter' : ''}"
+             style="--accent:${c.accent}"
+             onclick="toggleBrandCard('${c.filter}')">
+          <div class="kpi-header">
+            <span class="kpi-label">${c.label}</span>
+            <span class="kpi-dot"></span>
+          </div>
+          <div class="kpi-value">${c.value}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAlerts(records) {
+      const missingSerial = records.filter(r => r.hasNotebook && r.marca !== 'Note do Cliente' && !r.serie);
+      const exNoReturn = records.filter(r => r.isExCollab && r.hasNotebook && !r.isDevolvido);
+      const dupSerialRecords = records.filter(r => r.serie && duplicateSerialsMap.has(r.serie.toUpperCase()));
+
+      const panel = document.getElementById('alertsPanel');
+      if (missingSerial.length === 0 && exNoReturn.length === 0 && dupSerialRecords.length === 0) {
+        panel.style.display = 'none';
+        return;
+      }
+
+      panel.style.display = 'block';
+      document.getElementById('alertsSummaryText').textContent =
+        `Pendências de controle detectadas na planilha (clique nos badges para filtrar)`;
+
+      const pills = [];
+      if (dupSerialRecords.length > 0) {
+        pills.push(`<button class="alert-pill" onclick="applyStatusQuickFilter('serie_duplicada')">🔁 ${duplicateSerialsMap.size} Nºs de Série repetidos (${dupSerialRecords.length} linhas)</button>`);
+      }
+      if (missingSerial.length > 0) {
+        pills.push(`<button class="alert-pill" onclick="applyStatusQuickFilter('pendencia_serie')">🏷️ ${missingSerial.length} notebook(s) sem Nº de Série</button>`);
+      }
+      if (exNoReturn.length > 0) {
+        pills.push(`<button class="alert-pill" onclick="applyStatusQuickFilter('desligado_sem_dev')">📤 ${exNoReturn.length} desligado(s) sem data de devolução</button>`);
+      }
+      document.getElementById('alertsPills').innerHTML = pills.join('');
+
+      // Detalhes dos números de série duplicados
+      let detailsHtml = '<strong>Números de série que aparecem em mais de um registro na planilha:</strong><div class="dup-grid">';
+      for (const [serial, list] of duplicateSerialsMap.entries()) {
+        detailsHtml += `
+          <div class="dup-item">
+            <strong>${serial}</strong> (${list.length} registros)
+            <ul>
+              ${list.map(r => `<li>${r.nome} — ${r.modelo} ${r.isDevolvido ? '(Devolvido)' : r.isExCollab ? '(Desligado)' : '(Ativo)'}</li>`).join('')}
+            </ul>
+          </div>`;
+      }
+      detailsHtml += '</div>';
+      document.getElementById('alertsDetails').innerHTML = detailsHtml;
+    }
+
+    function toggleAlertsDetails() {
+      const el = document.getElementById('alertsDetails');
+      const lbl = document.getElementById('alertsToggleLabel');
+      el.classList.toggle('open');
+      lbl.textContent = el.classList.contains('open') ? 'Ocultar detalhes ▴' : 'Ver detalhes ▾';
+    }
+
+    // =========================================================================
+    // GRÁFICOS (CHART.JS)
+    // =========================================================================
+    function destroyChart(id) {
+      if (charts[id]) {
+        charts[id].destroy();
+        delete charts[id];
+      }
+    }
+
+    function renderCharts(records) {
+      const notebooks = records.filter(r => r.hasNotebook);
+
+      // 1. Gráfico de Marcas (Doughnut)
+      const brandOrder = ['Dell', 'Lenovo', 'HP', 'Note do Cliente'];
+      const brandCounts = brandOrder.map(b => notebooks.filter(r => r.marca === b).length);
+      const activeLabels = [];
+      const activeData = [];
+      const activeColors = [];
+      brandOrder.forEach((b, i) => {
+        if (brandCounts[i] > 0) {
+          activeLabels.push(b);
+          activeData.push(brandCounts[i]);
+          activeColors.push(BRAND_COLORS[b]);
+        }
+      });
+
+      destroyChart('brandChart');
+      charts.brandChart = new Chart(document.getElementById('brandChart'), {
+        type: 'doughnut',
+        data: {
+          labels: activeLabels,
+          datasets: [{
+            data: activeData,
+            backgroundColor: activeColors,
+            borderColor: '#ffffff',
+            borderWidth: 3,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          onClick: (_, elements) => {
+            if (elements.length > 0) {
+              const clickedBrand = activeLabels[elements[0].index];
+              toggleBrandCard(clickedBrand);
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 16,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                font: { family: 'Inter', size: 12, weight: '600' }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const val = ctx.raw;
+                  const pct = total ? ((val / total) * 100).toFixed(1) : 0;
+                  return ` ${ctx.label}: ${val} notebooks (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Gráfico por Modelo Específico (Horizontal Bar)
+      const modelMap = new Map();
+      for (const r of notebooks) {
+        if (!modelMap.has(r.modelo)) {
+          modelMap.set(r.modelo, { count: 0, brand: r.marca });
+        }
+        modelMap.get(r.modelo).count++;
+      }
+      const modelEntries = [...modelMap.entries()].sort((a, b) => b[1].count - a[1].count);
+
+      destroyChart('modelChart');
+      charts.modelChart = new Chart(document.getElementById('modelChart'), {
+        type: 'bar',
+        data: {
+          labels: modelEntries.map(e => e[0]),
+          datasets: [{
+            label: 'Quantidade',
+            data: modelEntries.map(e => e[1].count),
+            backgroundColor: modelEntries.map(e => BRAND_COLORS[e[1].brand] || '#64748b'),
+            borderRadius: 6,
+            barThickness: 20
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.raw} unidade(s)`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { precision: 0, font: { family: 'Inter', size: 11 } },
+              grid: { color: '#f1f5f9' }
+            },
+            y: {
+              ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#334155' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // 3. Gráfico por Área (Stacked Bar por Marca)
+      const areaTotals = new Map();
+      for (const r of notebooks) {
+        areaTotals.set(r.area, (areaTotals.get(r.area) || 0) + 1);
+      }
+      const areasSorted = [...areaTotals.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+
+      const areaDatasets = brandOrder.map(brand => ({
+        label: brand,
+        data: areasSorted.map(area => notebooks.filter(r => r.area === area && r.marca === brand).length),
+        backgroundColor: BRAND_COLORS[brand],
+        borderRadius: 4
+      })).filter(ds => ds.data.some(v => v > 0));
+
+      destroyChart('areaChart');
+      charts.areaChart = new Chart(document.getElementById('areaChart'), {
+        type: 'bar',
+        data: {
+          labels: areasSorted,
+          datasets: areaDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { usePointStyle: true, pointStyle: 'circle', font: { family: 'Inter', size: 11, weight: '600' } }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11, weight: '600' } }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: { precision: 0, font: { family: 'Inter', size: 11 } },
+              grid: { color: '#f1f5f9' }
+            }
+          }
+        }
+      });
+
+      // 4. Gráfico por Categoria de Cargo (Stacked Bar por Marca)
+      const roleTotals = new Map();
+      for (const r of notebooks) {
+        roleTotals.set(r.roleGroup, (roleTotals.get(r.roleGroup) || 0) + 1);
+      }
+      const rolesSorted = [...roleTotals.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+
+      const roleDatasets = brandOrder.map(brand => ({
+        label: brand,
+        data: rolesSorted.map(role => notebooks.filter(r => r.roleGroup === role && r.marca === brand).length),
+        backgroundColor: BRAND_COLORS[brand],
+        borderRadius: 4
+      })).filter(ds => ds.data.some(v => v > 0));
+
+      destroyChart('roleChart');
+      charts.roleChart = new Chart(document.getElementById('roleChart'), {
+        type: 'bar',
+        data: {
+          labels: rolesSorted,
+          datasets: roleDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { usePointStyle: true, pointStyle: 'circle', font: { family: 'Inter', size: 11, weight: '600' } }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11, weight: '600' } }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: { precision: 0, font: { family: 'Inter', size: 11 } },
+              grid: { color: '#f1f5f9' }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // TABELA
+    // =========================================================================
+    function getBrandBadgeClass(marca) {
+      if (marca === 'Dell') return 'badge-dell';
+      if (marca === 'Lenovo') return 'badge-lenovo';
+      if (marca === 'HP') return 'badge-hp';
+      if (marca === 'Note do Cliente') return 'badge-cliente';
+      return 'badge-sem';
+    }
+
+    function renderTable(records) {
+      const sorted = [...records].sort((a, b) => {
+        const va = (a[sortState.key] || '').toString().toLowerCase();
+        const vb = (b[sortState.key] || '').toString().toLowerCase();
+        return va.localeCompare(vb, 'pt-BR') * sortState.dir;
+      });
+
+      const withNote = sorted.filter(r => r.hasNotebook).length;
+      document.getElementById('tableCountText').textContent =
+        `Exibindo ${sorted.length} colaborador(es) • ${withNote} notebook(s) listado(s)`;
+
+      const tbody = document.getElementById('tableBody');
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhum registro encontrado com os filtros aplicados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(r => {
+        const isDup = r.serie && duplicateSerialsMap.has(r.serie.toUpperCase());
+        const statusBadge = r.isExCollab
+          ? `<span class="badge badge-desligado">Desligado</span>`
+          : `<span class="badge badge-ativo">Ativo</span>`;
+
+        const serialHtml = r.serie
+          ? `<span class="serial-code ${isDup ? 'serial-dup' : ''}" title="${isDup ? 'Número de série repetido em outra linha' : ''}">${r.serie}${isDup ? ' ⚠️' : ''}</span>`
+          : (r.hasNotebook && r.marca !== 'Note do Cliente'
+              ? `<span class="badge badge-warn">Sem série</span>`
+              : `<span style="color:#94a3b8">—</span>`);
+
+        const datesHtml = r.entrega || r.devolucao
+          ? `<div>Ent.: <strong>${formatDate(r.entrega)}</strong></div>` +
+            (r.devolucao ? `<div class="collab-sub">Dev.: ${formatDate(r.devolucao)}</div>` : '')
+          : `<span style="color:#94a3b8">—</span>`;
+
+        return `
+          <tr onclick="openModal(${r.id})">
+            <td>
+              <div class="collab-name">${escapeHtml(r.nome)}</div>
+              <div class="collab-sub">${statusBadge} ${r.isDevolvido ? '<span class="badge badge-devolvido">Devolvido</span>' : ''}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(r.cargo)}</div>
+              <div class="collab-sub">${escapeHtml(r.roleGroup)}</div>
+            </td>
+            <td>
+              <div><strong>${escapeHtml(r.area)}</strong></div>
+              <div class="collab-sub">${escapeHtml(r.contratante)}${r.esc ? ' • ' + escapeHtml(r.esc) : ''}</div>
+            </td>
+            <td><span class="badge ${getBrandBadgeClass(r.marca)}">${escapeHtml(r.marca)}</span></td>
+            <td>${r.hasNotebook ? escapeHtml(r.modelo) : '<span style="color:#94a3b8">—</span>'}</td>
+            <td>${serialHtml}</td>
+            <td>${datesHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // =========================================================================
+    // INTERAÇÕES & MODAL
+    // =========================================================================
+    function setScope(scope) {
+      currentScope = scope;
+      document.getElementById('scopeAll').classList.toggle('active', scope === 'all');
+      document.getElementById('scopeActive').classList.toggle('active', scope === 'active');
+      document.getElementById('scopeInUse').classList.toggle('active', scope === 'in_use');
+      renderAll();
+    }
+
+    function toggleBrandCard(brand) {
+      const sel = document.getElementById('brandFilter');
+      sel.value = (sel.value === brand) ? '' : brand;
+      renderAll();
+    }
+
+    function applyStatusQuickFilter(statusVal) {
+      document.getElementById('statusFilter').value = statusVal;
+      renderAll();
+      document.querySelector('table').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function sortBy(key) {
+      if (sortState.key === key) {
+        sortState.dir *= -1;
+      } else {
+        sortState.key = key;
+        sortState.dir = 1;
+      }
+      renderTable(getFilteredRecords());
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('brandFilter').value = '';
+      document.getElementById('areaFilter').value = '';
+      document.getElementById('companyFilter').value = '';
+      document.getElementById('statusFilter').value = '';
+      renderAll();
+    }
+
+    function openModal(id) {
+      const r = allRecords.find(x => x.id === id);
+      if (!r) return;
+
+      const isDup = r.serie && duplicateSerialsMap.has(r.serie.toUpperCase());
+      const dupOthers = isDup
+        ? duplicateSerialsMap.get(r.serie.toUpperCase()).filter(x => x.id !== r.id)
+        : [];
+
+      document.getElementById('modalTitle').textContent = r.nome;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">Cargo</div>
+            <div class="detail-val">${escapeHtml(r.cargo)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Status</div>
+            <div class="detail-val">
+              ${r.isExCollab ? '<span class="badge badge-desligado">Desligado</span>' : '<span class="badge badge-ativo">Ativo</span>'}
+              ${r.isDevolvido ? ' <span class="badge badge-devolvido">Equipamento Devolvido</span>' : ''}
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Área / Unidade</div>
+            <div class="detail-val">${escapeHtml(r.area)}${r.un ? ' (' + escapeHtml(r.un) + ')' : ''}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Contratante / Escritório</div>
+            <div class="detail-val">${escapeHtml(r.contratante)}${r.esc ? ' • ' + escapeHtml(r.esc) : ''}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Admissão</div>
+            <div class="detail-val">${formatDate(r.admissao)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Desligamento</div>
+            <div class="detail-val">${formatDate(r.desligamento)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Marca</div>
+            <div class="detail-val"><span class="badge ${getBrandBadgeClass(r.marca)}">${escapeHtml(r.marca)}</span></div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Modelo (Planilha)</div>
+            <div class="detail-val">${escapeHtml(r.modeloRaw || 'Sem notebook cadastrado')}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Nº de Série / Patrimônio</div>
+            <div class="detail-val">${r.serie ? `<span class="serial-code ${isDup ? 'serial-dup' : ''}">${escapeHtml(r.serie)}</span>` : 'Não informado'}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Entrega / Devolução</div>
+            <div class="detail-val">Ent.: ${formatDate(r.entrega)} &nbsp;|&nbsp; Dev.: ${formatDate(r.devolucao)}</div>
+          </div>
+          ${isDup ? `
+            <div class="detail-item full" style="background:#fffbeb;border-color:#fde68a;">
+              <div class="detail-label" style="color:#92400e;">⚠️ Alerta de Patrimônio Repetido</div>
+              <div class="detail-val" style="font-size:0.83rem;font-weight:500;color:#78350f;">
+                O nº de série <strong>${escapeHtml(r.serie)}</strong> também aparece em:
+                ${dupOthers.map(o => `<strong>${escapeHtml(o.nome)}</strong> (${escapeHtml(o.modelo)})`).join(', ')}.
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'detailModal') closeModal();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // =========================================================================
+    // EXPORTAR E IMPORTAR CSV
+    // =========================================================================
+    function exportFilteredCSV() {
+      const rows = getFilteredRecords();
+      const headers = ['NOME', 'CARGO', 'AREA', 'CONTRATANTE', 'STATUS', 'MARCA', 'MODELO', 'Nº SERIE', 'DATA ENTREGA', 'DATA DEVOLUCAO'];
+      const csvLines = [headers.join(',')];
+
+      for (const r of rows) {
+        const vals = [
+          r.nome,
+          r.cargo,
+          r.area,
+          r.contratante,
+          r.isExCollab ? 'Desligado' : 'Ativo',
+          r.marca,
+          r.modeloRaw || 'Sem Notebook',
+          r.serie,
+          r.entrega,
+          r.devolucao
+        ].map(v => `"${(v || '').replace(/"/g, '""')}"`);
+        csvLines.push(vals.join(','));
+      }
+
+      const blob = new Blob(["\uFEFF" + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'inventario-notebooks-filtrado.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('csvUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        loadCSVText(ev.target.result);
+        resetFilters();
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    // Listeners dos filtros
+    ['searchInput', 'brandFilter', 'areaFilter', 'companyFilter', 'statusFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderAll);
+      document.getElementById(id).addEventListener('change', renderAll);
+    });
+
+    // Inicializar
+    loadCSVText(RAW_CSV);
+  </script>
+</body>
+</html>
